@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Vinay Assistant</title>
+  <!-- HINT: अलग CSS फ़ाइल यहाँ जुड़ी है (अगर HopWeb में css फ़ोल्डर न हो तो सिर्फ style.css लिखें) -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- HINT: स्क्रीन पढ़ते समय किनारे पर हल्की नीली चमक दिखाने वाला एनीमेशन -->
+  <div id="screen-read-glow" class="edge-glow hidden" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Vinay Assistant</span>
+      </div>
+      <span id="boss-badge" class="badge">Boss Locked</span>
+    </header>
+
+    <main class="content">
+      <!-- HINT: टैब 1 — होम स्क्रीन, माइक बटन और क्विक टेस्ट -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="orb-wrap">
+          <button id="mic-btn" class="voice-orb" aria-label="Voice Command">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+          </button>
+          <p id="status-text" class="status-text">बोलने या टेस्ट करने के लिए माइक दबाएं</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">आवाज़ और फीचर टेस्ट (HopWeb Preview)</div>
+          <div class="quick-grid">
+            <button id="btn-test-voice" class="btn-secondary">आवाज़ टेस्ट करें</button>
+            <button id="btn-test-song" class="btn-secondary">मनपसंद गाना टेस्ट</button>
+            <button id="btn-test-call" class="btn-secondary">इनकमिंग कॉल टेस्ट</button>
+            <button id="btn-test-read" class="btn-secondary">स्क्रीन रीड एनीमेशन</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">हाल के लोकल कमांड</div>
+          <ul id="recent-list" class="clean-list">
+            <li>सिस्टम तैयार है — केवल लोकल स्टोरेज चालू</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- HINT: टैब 2 — बॉस वॉइस रिकॉर्डिंग, अतिथि आवाज़ और फिंगरप्रिंट लॉक -->
+      <section id="tab-voices" class="tab-panel">
+        <div class="card">
+          <div class="card-title">सुरक्षा लॉक (Fingerprint Gate)</div>
+          <p id="lock-hint" class="muted">वॉइस जोड़ने या बदलने के लिए पहले अनलॉक करें।</p>
+          <button id="unlock-voice-btn" class="btn-primary">फिंगरप्रिंट से अनलॉक करें</button>
+        </div>
+
+        <div id="voice-editor-box" class="card locked-box">
+          <div class="card-title">1. बॉस की आवाज़ रिकॉर्ड करें</div>
+          <p id="boss-voice-status" class="muted">स्थिति: अभी कोई वॉइस सैंपल सेव नहीं है</p>
+          <button id="record-boss-btn" class="btn-primary" disabled>बॉस वॉइस सैंपल रिकॉर्ड करें (5 सेकंड)</button>
+        </div>
+
+        <div id="guest-editor-box" class="card locked-box">
+          <div class="card-title">2. दूसरी आवाज़ (Guest) और लिमिट जोड़ें</div>
+          <input type="text" id="guest-name-input" class="input-box" placeholder="नाम लिखें (जैसे: राहुल)" disabled />
+          <select id="guest-limit-select" class="input-box" disabled>
+            <option value="केवल कॉल और संगीत">लिमिट: केवल कॉल और संगीत</option>
+            <option value="केवल YouTube और रिसर्च">लिमिट: केवल YouTube और रिसर्च</option>
+            <option value="सिर्फ बॉस से पूछकर उत्तर दें">लिमिट: सिर्फ बॉस की अनुमति से</option>
+          </select>
+          <button id="add-guest-btn" class="btn-secondary" disabled>आवाज़ और लिमिट सेव करें</button>
+          <ul id="voice-list" class="clean-list" style="margin-top: 12px;"></ul>
+        </div>
+      </section>
+
+      <!-- HINT: टैब 3 — स्थायी और 24-घंटे की अस्थायी मेमोरी -->
+      <section id="tab-memory" class="tab-panel">
+        <div class="card">
+          <div class="card-title">स्थायी मेमोरी (हमेशा याद रहेगी)</div>
+          <input type="text" id="fav-song-input" class="input-box" placeholder="अपना मनपसंद गाना लिखें..." />
+          <button id="save-perm-btn" class="btn-primary">स्थायी मेमोरी सेव करें</button>
+          <ul id="perm-memory-list" class="clean-list" style="margin-top: 10px;"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">24-घंटे अस्थायी मेमोरी (अपने-आप मिट जाएगी)</div>
+          <input type="text" id="temp-note-input" class="input-box" placeholder="कोई अस्थायी याद लिखें..." />
+          <button id="save-temp-btn" class="btn-secondary">24 घंटे के लिए सेव करें</button>
+          <ul id="temp-memory-list" class="clean-list" style="margin-top: 10px;"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">वेब रिसर्च फोल्डर (SAF)</div>
+          <p id="saf-path" class="muted">कोई फोल्डर चुना नहीं गया</p>
+          <button id="pick-folder-btn" class="btn-secondary">रिसर्च फोल्डर चुनें</button>
+        </div>
+      </section>
+
+      <!-- HINT: टैब 4 — बैकग्राउंड, कॉल और ट्रिगर सेटिंग्स -->
+      <section id="tab-controls" class="tab-panel">
+        <div class="card">
+          <div class="card-title">सिस्टम व ट्रिगर कंट्रोल</div>
+          <label class="toggle-row">
+            <span>बैकग्राउंड असिस्टेंट (24/7)</span>
+            <input type="checkbox" id="toggle-bg" checked />
+          </label>
+          <label class="toggle-row">
+            <span>इनकमिंग कॉल असिस्टेंट</span>
+            <input type="checkbox" id="toggle-call" checked />
+          </label>
+          <label class="toggle-row">
+            <span>बैटरी-एरिया फ्लोटिंग बटन</span>
+            <input type="checkbox" id="toggle-hotspot" />
+          </label>
+          <button id="btn-panel-status" class="btn-secondary" style="margin-top: 10px;">नेट व Wi-Fi स्टेटस जांचें</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- HINT: नीचे की 4-टैब नेविगेशन बार -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tab-home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-voices">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>Voices</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-memory">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/></svg>
+        <span>Memory</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-controls">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Controls</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- HINT: अलग JavaScript फ़ाइल यहाँ जुड़ी है (अगर HopWeb में js फ़ोल्डर न हो तो सिर्फ app.js लिखें) -->
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+/* HINT: यह मुख्य रंग पैलेट है — केवल यहाँ बदलने से पूरे ऐप के रंग बदल जाएंगे */
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+  --text: #0F172A;
+  --muted: #64748B;
+  --accent: #2563EB;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.badge { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: #EFF6FF; color: var(--accent); font-weight: 600; }
+
+.content { flex: 1; overflow-y: auto; padding: 18px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* HINT: बीच वाला माइक बटन और पल्स एनीमेशन */
+.orb-wrap { display: flex; flex-direction: column; align-items: center; padding: 22px 0; }
+.voice-orb {
+  width: 84px; height: 84px; border-radius: 50%; border: none;
+  background: var(--accent); color: #FFFFFF; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.25);
+  transition: transform 0.2s ease;
+}
+.voice-orb.listening { animation: orbPulse 1.4s infinite; }
+@keyframes orbPulse {
+  0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
+  70% { box-shadow: 0 0 0 22px rgba(37, 99, 235, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+}
+.status-text { margin-top: 12px; font-size: 14px; color: var(--muted); text-align: center; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.card-title { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+.muted { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.clean-list { list-style: none; font-size: 14px; }
+.clean-list li { padding: 7px 0; border-bottom: 1px solid var(--border); }
+.clean-list li:last-child { border-bottom: none; }
+
+/* HINT: होम स्क्रीन के 4 क्विक टेस्ट बटन का ग्रिड */
+.quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* HINT: इनपुट बॉक्स और ड्रॉपडाउन का साफ स्टाइल */
+.input-box {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* HINT: लॉक होने पर वॉइस बॉक्स हल्का धुंधला दिखेगा */
+.locked-box { opacity: 0.55; }
+
+.btn-primary, .btn-secondary {
+  width: 100%; padding: 11px; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: none;
+}
+.btn-primary { background: var(--accent); color: #FFFFFF; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary { background: #F1F5F9; color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
+.toggle-row:last-of-type { border-bottom: none; }
+
+.bottom-nav {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--surface); border-top: 1px solid var(--border); padding: 8px 0;
+}
+.nav-btn {
+  background: none; border: none; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; cursor: pointer;
+}
+.nav-btn.active { color: var(--accent); font-weight: 600; }
+
+/* HINT: स्क्रीन पढ़ते समय किनारे पर चलने वाला हल्का एनीमेशन */
+.edge-glow {
+  position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+  border: 3px solid var(--accent);
+  box-shadow: inset 0 0 18px rgba(37, 99, 235, 0.35);
+  animation: edgeScan 1.6s ease-in-out infinite;
+}
+.edge-glow.hidden { display: none; }
+@keyframes edgeScan {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
