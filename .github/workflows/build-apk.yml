@@ -38,6 +38,7 @@ jobs:
           mkdir -p android/app/src/main/java/com/vinay/assistant
           rm -f android/app/src/main/java/com/vinay/assistant/MainActivity.java
           cp -f *.kt android/app/src/main/java/com/vinay/assistant/ || true
+          rm -f android/app/src/main/java/com/vinay/assistant/VinayOverlayService.kt
           mkdir -p android/app/src/main/res/xml
           cp -f accessibility_service_config.xml android/app/src/main/res/xml/ || true
 
