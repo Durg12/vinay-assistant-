@@ -25,9 +25,11 @@ jobs:
 
       - name: Arrange Files and Setup Android 7+ Project
         run: |
-          if [ -f "Vinaya_Aura_v3_Complete.zip" ]; then
-            unzip -o Vinaya_Aura_v3_Complete.zip
-          fi
+          for z in *.zip; do
+            if [ -f "$z" ]; then
+              unzip -o "$z"
+            fi
+          done
           mkdir -p www/css www/js
           cp -f index.html www/index.html
           cp -f style.css www/css/style.css
@@ -68,6 +70,7 @@ jobs:
               app_g = app_g.replace("android {\n", "android {\n    kotlinOptions { jvmTarget = '17' }\n", 1)
           if "androidx.biometric:biometric" not in app_g:
               app_g = app_g.replace("dependencies {\n", "dependencies {\n    implementation 'androidx.biometric:biometric:1.1.0'\n", 1)
+          app_g = app_g.replace("versionCode 1", "versionCode 301").replace('versionName "1.0"', 'versionName "3.0.1"')
           with open("android/app/build.gradle", "w") as f:
               f.write(app_g)
 
