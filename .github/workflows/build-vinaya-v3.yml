@@ -25,11 +25,15 @@ jobs:
 
       - name: Arrange Files and Setup Android 7+ Project
         run: |
-          for z in *.zip; do
-            if [ -f "$z" ]; then
+          if ls Vinaya_Aura_v4*.zip 1> /dev/null 2>&1; then
+            for z in Vinaya_Aura_v4*.zip; do
               unzip -o "$z"
-            fi
-          done
+            done
+          else
+            for z in *.zip; do
+              [ -f "$z" ] && unzip -o "$z"
+            done
+          fi
           mkdir -p www/css www/js
           cp -f index.html www/index.html
           cp -f style.css www/css/style.css
@@ -41,8 +45,9 @@ jobs:
             npx cap add android
           fi
           mkdir -p android/app/src/main/java/com/vinay/assistant
-          rm -f android/app/src/main/java/com/vinay/assistant/MainActivity.java
-          cp -f *.kt android/app/src/main/java/com/vinay/assistant/ || true
+          rm -f android/app/src/main/java/com/vinay/assistant/*.java
+          rm -f android/app/src/main/java/com/vinay/assistant/*.kt
+          cp -f *.kt android/app/src/main/java/com/vinay/assistant/
           mkdir -p android/app/src/main/res/xml
           cp -f accessibility_service_config.xml android/app/src/main/res/xml/ || true
           cp -f method.xml android/app/src/main/res/xml/ || true
@@ -141,7 +146,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --console=plain
 
       - name: Upload Vinaya Aura v4 Ultra APK
         uses: actions/upload-artifact@v4
