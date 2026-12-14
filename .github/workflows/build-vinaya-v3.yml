@@ -1,4 +1,4 @@
-name: Build Vinaya Aura v3 APK
+name: Build Vinaya Aura v4 Ultra APK
 
 on:
   push:
@@ -42,7 +42,6 @@ jobs:
           fi
           mkdir -p android/app/src/main/java/com/vinay/assistant
           rm -f android/app/src/main/java/com/vinay/assistant/MainActivity.java
-          rm -f android/app/src/main/java/com/vinay/assistant/VinayOverlayService.kt
           cp -f *.kt android/app/src/main/java/com/vinay/assistant/ || true
           mkdir -p android/app/src/main/res/xml
           cp -f accessibility_service_config.xml android/app/src/main/res/xml/ || true
@@ -68,9 +67,17 @@ jobs:
               app_g = app_g.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'", 1)
           if "kotlinOptions" not in app_g:
               app_g = app_g.replace("android {\n", "android {\n    kotlinOptions { jvmTarget = '17' }\n", 1)
-          if "androidx.biometric:biometric" not in app_g:
-              app_g = app_g.replace("dependencies {\n", "dependencies {\n    implementation 'androidx.biometric:biometric:1.1.0'\n", 1)
-          app_g = app_g.replace("versionCode 1", "versionCode 301").replace('versionName "1.0"', 'versionName "3.0.1"')
+          deps = (
+              "dependencies {\n"
+              "    implementation 'androidx.biometric:biometric:1.1.0'\n"
+              "    implementation 'dev.rikka.shizuku:api:13.1.5'\n"
+              "    implementation 'dev.rikka.shizuku:provider:13.1.5'\n"
+              "    implementation 'com.google.mlkit:text-recognition-devanagari:16.0.1'\n"
+              "    implementation 'com.google.zxing:core:3.5.3'\n"
+          )
+          if "dev.rikka.shizuku" not in app_g:
+              app_g = app_g.replace("dependencies {\n", deps, 1)
+          app_g = app_g.replace("versionCode 1", "versionCode 400").replace('versionName "1.0"', 'versionName "4.0.0"')
           with open("android/app/build.gradle", "w") as f:
               f.write(app_g)
 
@@ -85,20 +92,28 @@ jobs:
               '\n    <uses-permission android:name="android.permission.READ_CONTACTS" />'
               '\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />'
               '\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />'
+              '\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
               '\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />'
               '\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />'
               '\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />'
               '\n    <uses-permission android:name="android.permission.WAKE_LOCK" />'
+              '\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
+              '\n    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />'
+              '\n    <uses-permission android:name="android.permission.WRITE_SETTINGS" />'
               '\n    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />'
+              '\n    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />'
               '\n    <queries>'
               '\n        <package android:name="com.google.android.youtube" />'
+              '\n        <package android:name="moe.shizuku.privileged.api" />'
               '\n        <intent><action android:name="android.intent.action.CALL" /></intent>'
               '\n    </queries>\n'
           )
           if "RECORD_AUDIO" not in m:
               m = m.replace("<application", perms + "\n    <application", 1)
           services = (
+              '\n        <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:enabled="true" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />'
               '\n        <service android:name=".VinayForegroundService" android:foregroundServiceType="microphone" android:exported="false" />'
+              '\n        <service android:name=".VinayOverlayService" android:exported="false" />'
               '\n        <service android:name=".VinayAccessibilityService" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">'
               '\n            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>'
               '\n            <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config" />'
@@ -106,6 +121,9 @@ jobs:
               '\n        <service android:name=".VinayaKeyboardService" android:label="Vinaya Aura Keyboard" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">'
               '\n            <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>'
               '\n            <meta-data android:name="android.view.im" android:resource="@xml/method" />'
+              '\n        </service>'
+              '\n        <service android:name=".VinayCallScreeningService" android:permission="android.permission.BIND_SCREENING_SERVICE" android:exported="true">'
+              '\n            <intent-filter><action android:name="android.telecom.CallScreeningService" /></intent-filter>'
               '\n        </service>'
               '\n        <receiver android:name=".VinayCallReceiver" android:exported="true">'
               '\n            <intent-filter><action android:name="android.intent.action.PHONE_STATE" /></intent-filter>'
@@ -125,8 +143,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload Vinaya Aura v3 APK
+      - name: Upload Vinaya Aura v4 Ultra APK
         uses: actions/upload-artifact@v4
         with:
-          name: VinayaAura-v3-Debug-APK
+          name: VinayaAura-v4-Ultra-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
