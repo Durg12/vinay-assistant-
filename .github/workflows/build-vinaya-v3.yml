@@ -1,4 +1,4 @@
-name: Build Vinaya Aura v4 Ultra APK
+name: Build Vinaya Aura v6 Zero-Rebuild APK
 
 on:
   push:
@@ -23,10 +23,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Arrange Files and Setup Android 7+ Project
+      - name: Unpack & Configure Fresh v6 Project
         run: |
-          if ls Vinaya_Aura_v4*.zip 1> /dev/null 2>&1; then
-            for z in Vinaya_Aura_v4*.zip; do
+          if ls Vinaya_Aura_v6*.zip 1> /dev/null 2>&1; then
+            for z in Vinaya_Aura_v6*.zip; do
               unzip -o "$z"
             done
           else
@@ -34,23 +34,27 @@ jobs:
               [ -f "$z" ] && unzip -o "$z"
             done
           fi
+
+          rm -rf www android
           mkdir -p www/css www/js
           cp -f index.html www/index.html
           cp -f style.css www/css/style.css
           cp -f style.css www/style.css
           cp -f app.js www/js/app.js
           cp -f app.js www/app.js
+
           npm install
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
+          npx cap add android
+
           mkdir -p android/app/src/main/java/com/vinay/assistant
           rm -f android/app/src/main/java/com/vinay/assistant/*.java
           rm -f android/app/src/main/java/com/vinay/assistant/*.kt
           cp -f *.kt android/app/src/main/java/com/vinay/assistant/
+
           mkdir -p android/app/src/main/res/xml
-          cp -f accessibility_service_config.xml android/app/src/main/res/xml/ || true
-          cp -f method.xml android/app/src/main/res/xml/ || true
+          cp -f accessibility_service_config.xml android/app/src/main/res/xml/
+          cp -f method.xml android/app/src/main/res/xml/
+          cp -f AndroidManifest.xml android/app/src/main/AndroidManifest.xml
 
           python3 - << 'EOF'
           with open("android/variables.gradle", "r") as f:
@@ -82,62 +86,9 @@ jobs:
           )
           if "dev.rikka.shizuku" not in app_g:
               app_g = app_g.replace("dependencies {\n", deps, 1)
-          app_g = app_g.replace("versionCode 1", "versionCode 400").replace('versionName "1.0"', 'versionName "4.0.0"')
+          app_g = app_g.replace("versionCode 1", "versionCode 600").replace('versionName "1.0"', 'versionName "6.0.0"')
           with open("android/app/build.gradle", "w") as f:
               f.write(app_g)
-
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          with open(manifest_path, "r") as f:
-              m = f.read()
-          perms = (
-              '\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />'
-              '\n    <uses-permission android:name="android.permission.CALL_PHONE" />'
-              '\n    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />'
-              '\n    <uses-permission android:name="android.permission.READ_PHONE_STATE" />'
-              '\n    <uses-permission android:name="android.permission.READ_CONTACTS" />'
-              '\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />'
-              '\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />'
-              '\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
-              '\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />'
-              '\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />'
-              '\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />'
-              '\n    <uses-permission android:name="android.permission.WAKE_LOCK" />'
-              '\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
-              '\n    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />'
-              '\n    <uses-permission android:name="android.permission.WRITE_SETTINGS" />'
-              '\n    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />'
-              '\n    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />'
-              '\n    <queries>'
-              '\n        <package android:name="com.google.android.youtube" />'
-              '\n        <package android:name="moe.shizuku.privileged.api" />'
-              '\n        <intent><action android:name="android.intent.action.CALL" /></intent>'
-              '\n    </queries>\n'
-          )
-          if "RECORD_AUDIO" not in m:
-              m = m.replace("<application", perms + "\n    <application", 1)
-          services = (
-              '\n        <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:enabled="true" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />'
-              '\n        <service android:name=".VinayForegroundService" android:foregroundServiceType="microphone" android:exported="false" />'
-              '\n        <service android:name=".VinayOverlayService" android:exported="false" />'
-              '\n        <service android:name=".VinayAccessibilityService" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true">'
-              '\n            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>'
-              '\n            <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config" />'
-              '\n        </service>'
-              '\n        <service android:name=".VinayaKeyboardService" android:label="Vinaya Aura Keyboard" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">'
-              '\n            <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>'
-              '\n            <meta-data android:name="android.view.im" android:resource="@xml/method" />'
-              '\n        </service>'
-              '\n        <service android:name=".VinayCallScreeningService" android:permission="android.permission.BIND_SCREENING_SERVICE" android:exported="true">'
-              '\n            <intent-filter><action android:name="android.telecom.CallScreeningService" /></intent-filter>'
-              '\n        </service>'
-              '\n        <receiver android:name=".VinayCallReceiver" android:exported="true">'
-              '\n            <intent-filter><action android:name="android.intent.action.PHONE_STATE" /></intent-filter>'
-              '\n        </receiver>\n'
-          )
-          if "VinayaKeyboardService" not in m:
-              m = m.replace("</application>", services + "\n    </application>", 1)
-          with open(manifest_path, "w") as f:
-              f.write(m)
           EOF
 
           npx cap sync android
@@ -148,8 +99,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --console=plain
 
-      - name: Upload Vinaya Aura v4 Ultra APK
+      - name: Upload Vinaya Aura v6 APK
         uses: actions/upload-artifact@v4
         with:
-          name: VinayaAura-v4-Ultra-APK
+          name: VinayaAura-v6-ZeroRebuild-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
