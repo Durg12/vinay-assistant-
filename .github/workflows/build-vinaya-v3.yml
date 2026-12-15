@@ -1,4 +1,4 @@
-name: Build Vinaya Aura v6 Zero-Rebuild APK
+name: Build Vinaya Aura v7.0 Dialer & Brain APK
 
 on:
   push:
@@ -23,10 +23,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Unpack & Configure Fresh v6 Project
+      - name: Unpack & Configure Fresh v7.0 Project
         run: |
-          if ls Vinaya_Aura_v6*.zip 1> /dev/null 2>&1; then
-            for z in Vinaya_Aura_v6*.zip; do
+          if ls Vinaya_Aura_v7*.zip 1> /dev/null 2>&1; then
+            for z in Vinaya_Aura_v7*.zip; do
               unzip -o "$z"
             done
           else
@@ -86,9 +86,16 @@ jobs:
           )
           if "dev.rikka.shizuku" not in app_g:
               app_g = app_g.replace("dependencies {\n", deps, 1)
-          app_g = app_g.replace("versionCode 1", "versionCode 600").replace('versionName "1.0"', 'versionName "6.0.0"')
+          app_g = app_g.replace("versionCode 1", "versionCode 700").replace('versionName "1.0"', 'versionName "7.0.0"')
           with open("android/app/build.gradle", "w") as f:
               f.write(app_g)
+
+          strings_path = "android/app/src/main/res/values/strings.xml"
+          with open(strings_path, "r") as f:
+              st = f.read()
+          st = st.replace("Vinaya Aura", "Vinaya Aura v7")
+          with open(strings_path, "w") as f:
+              f.write(st)
           EOF
 
           npx cap sync android
@@ -99,8 +106,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --console=plain
 
-      - name: Upload Vinaya Aura v6 APK
+      - name: Upload Vinaya Aura v7.0 APK
         uses: actions/upload-artifact@v4
         with:
-          name: VinayaAura-v6-ZeroRebuild-APK
+          name: VinayaAura-v7.0-DialerBrain-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
